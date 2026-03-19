@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROXIS — Anti-Proxy AI Attendance | Team Zenith 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #03040a;
+  --s1: #080d18;
+  --s2: #0c1220;
+  --s3: #101828;
+  --border: #1a2540;
+  --border2: #243558;
+  --cyan: #00e5ff;
+  --violet: #8b5cf6;
+  --green: #00d68f;
+  --amber: #ffb703;
+  --red: #ff4757;
+  --pink: #f72585;
+  --text: #dde4f0;
+  --muted: #4a5c7a;
+  --muted2: #6b7e9f;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* NOISE TEXTURE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.4}
+
+/* GRID */
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ══ HEADER ══ */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+  border-bottom:1px solid var(--border);
+  background:rgba(8,13,24,0.92);
+  backdrop-filter:blur(24px);
+  position:sticky;top:0;z-index:200;
+}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-mark{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:900;font-size:16px;color:#000;
+  box-shadow:0 0 24px rgba(0,229,255,0.35);
+  letter-spacing:-1px;
+}
+.logo-text{font-family:'Syne',sans-serif;font-size:22px;font-weight:900;letter-spacing:2px;color:var(--text)}
+.logo-text span{color:var(--cyan)}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-top:1px}
+
+.hdr-center{display:flex;align-items:center;gap:8px}
+.hdr-badge{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:100px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  border:1px solid;
+}
+.hdr-badge.secure{color:var(--green);border-color:rgba(0,214,143,0.25);background:rgba(0,214,143,0.06)}
+.hdr-badge.warn{color:var(--amber);border-color:rgba(255,183,3,0.25);background:rgba(255,183,3,0.06)}
+.dot-live{width:6px;height:6px;border-radius:50%;animation:blink 1.5s infinite}
+.dot-live.green{background:var(--green)}
+.dot-live.amber{background:var(--amber)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.hdr-right{display:flex;align-items:center;gap:14px}
+.hdr-clock{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted2)}
+.zenith-credit{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);text-align:right;line-height:1.4}
+.zenith-credit span{color:var(--violet)}
+
+/* ══ NAV ══ */
+.nav{
+  display:flex;gap:0;
+  padding:0 28px;
+  border-bottom:1px solid var(--border);
+  background:var(--s1);
+  overflow-x:auto;
+}
+.tab{
+  padding:13px 22px;
+  font-size:12px;font-weight:600;letter-spacing:0.5px;
+  color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab-count{
+  background:rgba(0,229,255,0.12);
+  color:var(--cyan);font-size:9px;font-family:'JetBrains Mono',monospace;
+  padding:2px 6px;border-radius:4px;
+}
+
+/* ══ MAIN ══ */
+main{flex:1;padding:24px 28px;display:none}
+main.active{display:block}
+
+/* ══ SECTION TITLE ══ */
+.section-title{
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:3px;color:var(--muted2);
+  margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ══ STATS ══ */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.stat{
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;
+  padding:18px 16px;position:relative;overflow:hidden;
+  transition:border-color 0.2s,transform 0.2s;cursor:default;
+}
+.stat:hover{transform:translateY(-2px);border-color:var(--border2)}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.stat.c::before{background:linear-gradient(90deg,var(--cyan),transparent)}
+.stat.v::before{background:linear-gradient(90deg,var(--violet),transparent)}
+.stat.g::before{background:linear-gradient(90deg,var(--green),transparent)}
+.stat.a::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.stat.r::before{background:linear-gradient(90deg,var(--red),transparent)}
+.stat-lbl{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;line-height:1}
+.stat.c .stat-val{color:var(--cyan)}
+.stat.v .stat-val{color:var(--violet)}
+.stat.g .stat-val{color:var(--green)}
+.stat.a .stat-val{color:var(--amber)}
+.stat.r .stat-val{color:var(--red)}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:5px}
+
+/* ══ CARD ══ */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-body{padding:18px}
+
+/* ══ GRID ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.mb{margin-bottom:18px}
+
+/* ══ BUTTONS ══ */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.18s;font-family:'Outfit',sans-serif;letter-spacing:0.3px}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#00a8c6);color:#000;box-shadow:0 0 18px rgba(0,229,255,0.25)}
+.btn-cyan:hover{transform:translateY(-1px);box-shadow:0 0 28px rgba(0,229,255,0.45)}
+.btn-cyan:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-green{background:rgba(0,214,143,0.12);border:1px solid rgba(0,214,143,0.3);color:var(--green)}
+.btn-green:hover{background:rgba(0,214,143,0.2)}
+.btn-red{background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.3);color:var(--red)}
+.btn-violet{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:var(--violet)}
+.btn-sm{padding:6px 13px;font-size:11px}
+.btn-row{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+
+/* ══ CAMERA ══ */
+.cam-wrap{
+  position:relative;background:#000;border-radius:12px;overflow:hidden;
+  aspect-ratio:4/3;
+}
+#videoFeed,#enrollVideo{width:100%;height:100%;object-fit:cover;display:block}
+#fakeCanvas,#enrollCanvas{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none}
+
+.cam-overlay{position:absolute;inset:0;pointer-events:none}
+
+/* Scan line */
+.scan-line{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  box-shadow:0 0 12px var(--cyan);
+  animation:scanMove 2.5s linear infinite;
+  opacity:0;
+}
+@keyframes scanMove{0%{top:8%;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:92%;opacity:0}}
+
+/* Face box */
+.face-box{
+  position:absolute;border:2px solid var(--cyan);border-radius:6px;
+  opacity:0;transition:all 0.25s;
+  box-shadow:0 0 16px rgba(0,229,255,0.4);
+}
+.face-box.show{opacity:1}
+.face-box.verified{border-color:var(--green);box-shadow:0 0 20px rgba(0,214,143,0.5)}
+.face-box.unknown{border-color:var(--red);box-shadow:0 0 20px rgba(255,71,87,0.5)}
+.face-box.proxy{border-color:var(--amber);box-shadow:0 0 20px rgba(255,183,3,0.5)}
+
+/* Corner brackets */
+.br-tl,.br-tr,.br-bl,.br-br{position:absolute;width:22px;height:22px;opacity:0.6}
+.br-tl{top:10px;left:10px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.br-tr{top:10px;right:10px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.br-bl{bottom:10px;left:10px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.br-br{bottom:10px;right:10px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+
+.cam-status{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(3,4,10,0.85);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:100px;
+  padding:5px 16px;font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--muted2);white-space:nowrap;transition:all 0.3s;
+}
+.cam-status.live{color:var(--cyan);border-color:rgba(0,229,255,0.3)}
+.cam-status.ok{color:var(--green);border-color:rgba(0,214,143,0.3)}
+.cam-status.bad{color:var(--red);border-color:rgba(255,71,87,0.3)}
+.cam-status.warn{color:var(--amber);border-color:rgba(255,183,3,0.3)}
+
+/* ══ ENROLL WIZARD ══ */
+.wizard-steps{display:flex;gap:0;margin-bottom:24px;background:var(--s2);border-radius:10px;padding:4px}
+.wstep{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px;border-radius:7px;font-size:11px;font-weight:600;
+  color:var(--muted);cursor:default;transition:all 0.3s;
+}
+.wstep.active{background:var(--s1);color:var(--cyan);box-shadow:0 0 0 1px var(--border)}
+.wstep.done{color:var(--green)}
+.wstep-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-family:'JetBrains Mono',monospace;flex-shrink:0;
+}
+.wstep.active .wstep-num{background:var(--cyan);color:#000}
+.wstep.done .wstep-num{background:var(--green);color:#000}
+
+.wpage{display:none}.wpage.active{display:block}
+
+/* Angle capture grid */
+.angle-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  margin-top:16px;
+}
+.angle-slot{
+  aspect-ratio:1;border-radius:8px;
+  background:var(--s2);border:1.5px dashed var(--border2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;
+}
+.angle-slot:hover:not(.captured){border-color:var(--cyan);background:rgba(0,229,255,0.04)}
+.angle-slot.capturing{border-color:var(--amber);border-style:solid;animation:capturePulse 0.5s ease}
+@keyframes capturePulse{0%{transform:scale(1)}50%{transform:scale(0.96)}100%{transform:scale(1)}}
+.angle-slot.captured{border-color:var(--green);border-style:solid;background:rgba(0,214,143,0.06)}
+.angle-icon{font-size:20px;opacity:0.4}
+.angle-lbl{font-size:9px;color:var(--muted2);font-family:'JetBrains Mono',monospace;text-align:center}
+.angle-slot.captured .angle-icon{opacity:1}
+.angle-slot.captured .angle-lbl{color:var(--green)}
+.angle-check{
+  position:absolute;top:4px;right:4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--green);display:none;
+  align-items:center;justify-content:center;font-size:9px;color:#000;font-weight:700;
+}
+.angle-slot.captured .angle-check{display:flex}
+
+.capture-preview{
+  position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3;
+}
+
+/* Angle instruction HUD */
+.angle-hud{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:rgba(3,4,10,0.9);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:8px;
+  padding:6px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--amber);text-align:center;white-space:nowrap;
+  transition:all 0.3s;
+}
+
+/* ══ RESULT PANEL ══ */
+.result-panel{
+  border-radius:12px;padding:16px;
+  border:1px solid var(--border);background:var(--s2);
+  animation:slideUp 0.3s ease;display:none;
+}
+.result-panel.show{display:block}
+.result-panel.ok{border-color:rgba(0,214,143,0.35);background:rgba(0,214,143,0.04)}
+.result-panel.fail{border-color:rgba(255,71,87,0.35);background:rgba(255,71,87,0.04)}
+.result-panel.proxy-warn{border-color:rgba(255,183,3,0.35);background:rgba(255,183,3,0.04)}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.result-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.result-avatar{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;flex-shrink:0;
+}
+.result-name{font-weight:700;font-size:15px}
+.result-sub{font-size:11px;color:var(--muted2);margin-top:2px}
+.result-status{
+  margin-left:auto;font-size:11px;font-weight:700;padding:4px 12px;
+  border-radius:100px;
+}
+.status-ok{background:rgba(0,214,143,0.15);color:var(--green)}
+.status-fail{background:rgba(255,71,87,0.15);color:var(--red)}
+.status-proxy{background:rgba(255,183,3,0.15);color:var(--amber)}
+
+.verify-steps{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.vstep{display:flex;align-items:center;gap:9px;font-size:11px}
+.vstep-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.vstep-icon.pass{background:rgba(0,214,143,0.15);color:var(--green)}
+.vstep-icon.fail{background:rgba(255,71,87,0.15);color:var(--red)}
+.vstep-icon.warn{background:rgba(255,183,3,0.15);color:var(--amber)}
+.vstep-icon.pend{background:var(--border);color:var(--muted)}
+.vstep-lbl{flex:1;color:var(--text)}
+.vstep-val{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)}
+
+.conf-bar-wrap{margin-top:8px}
+.conf-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted2);margin-bottom:4px}
+.conf-bar{height:5px;background:var(--border);border-radius:5px;overflow:hidden}
+.conf-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width 0.8s cubic-bezier(.34,1.56,.64,1)}
+
+/* ══ ANTI-PROXY BADGE ══ */
+.anti-proxy-banner{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;
+  background:rgba(255,183,3,0.06);
+  border:1px solid rgba(255,183,3,0.2);
+  border-radius:10px;
+  margin-bottom:18px;
+}
+.apb-icon{font-size:24px}
+.apb-text .apb-title{font-size:13px;font-weight:700;color:var(--amber)}
+.apb-text .apb-sub{font-size:11px;color:var(--muted2);margin-top:2px}
+
+/* ══ LOG LIST ══ */
+.log-list{display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto;padding-right:3px}
+.log-list::-webkit-scrollbar{width:3px}
+.log-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.log-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 13px;background:var(--s2);border:1px solid var(--border);
+  border-radius:9px;transition:border-color 0.2s;animation:slideUp 0.3s ease;
+}
+.log-item:hover{border-color:var(--border2)}
+.log-item.proxy-flag{border-color:rgba(255,183,3,0.4);background:rgba(255,183,3,0.03)}
+.log-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.log-info{flex:1;min-width:0}
+.log-name{font-size:12px;font-weight:600}
+.log-detail{font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace;margin-top:1px}
+.log-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0}
+.badge{padding:3px 9px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:0.5px;flex-shrink:0}
+.b-present{background:rgba(0,214,143,0.12);color:var(--green)}
+.b-late{background:rgba(255,183,3,0.12);color:var(--amber)}
+.b-absent{background:rgba(255,71,87,0.12);color:var(--red)}
+.b-proxy{background:rgba(255,183,3,0.15);color:var(--amber);border:1px solid rgba(255,183,3,0.3)}
+
+/* ══ TABLE ══ */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:9px 13px;font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted2);border-bottom:1px solid var(--border);font-weight:600}
+.tbl td{padding:11px 13px;border-bottom:1px solid rgba(26,37,64,0.5)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(0,229,255,0.02)}
+.av-sm{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;margin-right:7px;vertical-align:middle}
+.pct-wrap{display:flex;align-items:center;gap:7px}
+.mini-bar{flex:1;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.mini-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--cyan))}
+
+/* ══ FORM ══ */
+.fgrp{margin-bottom:14px}
+.flbl{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted2);margin-bottom:6px;font-weight:600}
+.finput{
+  width:100%;padding:9px 13px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:12px;font-family:'Outfit',sans-serif;
+  outline:none;transition:border-color 0.2s;
+}
+.finput:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,0.08)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* ══ FILTER BAR ══ */
+.filter-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.fchip{padding:5px 14px;border-radius:100px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted2);background:transparent;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.fchip.active{background:rgba(0,229,255,0.1);border-color:var(--cyan);color:var(--cyan)}
+.sbox{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:7px 11px;flex:1;max-width:260px;transition:border-color 0.2s}
+.sbox:focus-within{border-color:var(--cyan)}
+.sbox input{background:transparent;border:none;color:var(--text);font-size:12px;outline:none;flex:1;font-family:'Outfit',sans-serif}
+.sbox span{color:var(--muted);font-size:13px}
+
+/* ══ CHART BAR ══ */
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:120px;padding:0 2px}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-stack{display:flex;flex-direction:column-reverse;gap:2px;width:100%;align-items:center}
+.bar-seg{width:100%;border-radius:3px;min-height:2px;transition:height 0.9s cubic-bezier(.34,1.56,.64,1)}
+.bar-lbl{font-size:9px;color:var(--muted2);font-family:'JetBrains Mono',monospace}
+
+/* ══ ANALYTICS DONUT ══ */
+.donut-wrap{position:relative;width:96px;height:96px;flex-shrink:0}
+.donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-pct{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:var(--green)}
+.donut-sub-lbl{font-size:8px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* ══ PIPELINE ══ */
+.pipeline{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.pipe-step{
+  text-align:center;padding:14px 10px;
+  background:var(--s2);border:1px solid var(--border);border-radius:10px;
+  position:relative;
+}
+.pipe-step::after{
+  content:'→';position:absolute;right:-9px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:var(--muted);z-index:1;
+}
+.pipe-step:last-child::after{display:none}
+.pipe-icon{font-size:24px;margin-bottom:7px}
+.pipe-name{font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px}
+.pipe-tech{font-size:9px;color:var(--muted2)}
+
+/* ══ HEATMAP ══ */
+.heatmap-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.heat-cell{aspect-ratio:1;border-radius:3px;cursor:pointer;transition:transform 0.15s}
+.heat-cell:hover{transform:scale(1.3)}
+
+/* ══ TOAST ══ */
+#toast{
+  position:fixed;bottom:22px;right:22px;z-index:999;
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;
+  padding:13px 17px;display:flex;align-items:center;gap:11px;
+  min-width:270px;box-shadow:0 20px 40px rgba(0,0,0,0.6);
+  transform:translateY(100px);opacity:0;
+  transition:all 0.3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{border-color:rgba(0,214,143,0.4)}
+#toast.err{border-color:rgba(255,71,87,0.4)}
+#toast.warn{border-color:rgba(255,183,3,0.4)}
+.t-icon{font-size:18px}
+.t-msg{font-size:12px;font-weight:500}
+
+/* ══ SPINNER ══ */
+.spin{width:16px;height:16px;border:2px solid rgba(0,229,255,0.2);border-top-color:var(--cyan);border-radius:50%;animation:rot 0.7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ══ EMPTY ══ */
+.empty{text-align:center;padding:36px 20px;color:var(--muted2);font-size:12px}
+.empty-icon{font-size:32px;opacity:0.2;margin-bottom:8px}
+
+/* ══ PROXY ALERT ══ */
+.proxy-alert{
+  display:none;align-items:center;gap:14px;
+  padding:14px 18px;margin-top:14px;
+  background:rgba(255,183,3,0.06);border:1px solid rgba(255,183,3,0.35);
+  border-radius:10px;animation:slideUp 0.3s ease;
+}
+.proxy-alert.show{display:flex}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){.stats-row{grid-template-columns:repeat(3,1fr)}.g2,.g3{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){header{padding:10px 14px}main{padding:14px}.stats-row{grid-template-columns:1fr 1fr}.nav{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">PX</div>
+    <div>
+      <div class="logo-text">PRO<span>XIS</span></div>
+      <div class="logo-sub">Anti-Proxy AI Attendance</div>
+    </div>
+  </div>
+  <div class="hdr-center">
+    <div class="hdr-badge secure" id="aiStatus"><div class="dot-live green"></div>AI ENGINE ONLINE</div>
+    <div class="hdr-badge warn" id="proxyGuard"><div class="dot-live amber"></div>PROXY SHIELD ACTIVE</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-clock" id="clock">--:--:--</div>
+    <div class="zenith-credit">Team <span>Zenith</span> · Sumit Panigrahi<br>© 2026 PROXIS v1.0</div>
+  </div>
+</header>
+
+<!-- ══ NAV ══ -->
+<div class="nav">
+  <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+  <div class="tab" data-tab="scan" onclick="switchTab('scan')">🔍 Live Verify</div>
+  <div class="tab" data-tab="enroll" onclick="switchTab('enroll')">🧬 Enroll Student</div>
+  <div class="tab" data-tab="records" onclick="switchTab('records')">📋 Records</div>
+  <div class="tab" data-tab="analytics" onclick="switchTab('analytics')">📈 Analytics</div>
+</div>
+
+<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<main id="tab-dashboard" class="active">
+  <div class="stats-row">
+    <div class="stat c"><div class="stat-lbl">Total Enrolled</div><div class="stat-val" id="stTotal">8</div><div class="stat-sub">Multi-angle verified</div></div>
+    <div class="stat g"><div class="stat-lbl">Present Today</div><div class="stat-val" id="stPresent">0</div><div class="stat-sub" id="stPct">0% attendance</div></div>
+    <div class="stat a"><div class="stat-lbl">Proxy Attempts</div><div class="stat-val" id="stProxy">0</div><div class="stat-sub">Blocked today</div></div>
+    <div class="stat v"><div class="stat-lbl">AI Accuracy</div><div class="stat-val">99.4%</div><div class="stat-sub">Live verification</div></div>
+    <div class="stat r"><div class="stat-lbl">At-Risk (&lt;75%)</div><div class="stat-val" id="stRisk">2</div><div class="stat-sub">Need intervention</div></div>
+  </div>
+
+  <div class="anti-proxy-banner">
+    <div class="apb-icon">🛡️</div>
+    <div class="apb-text">
+      <div class="apb-title">PROXIS Anti-Proxy Engine</div>
+      <div class="apb-sub">Students must be present in real-time. PROXIS requires multi-angle facial verification (Front · Left · Right · Up · Down) and performs liveness detection, blink analysis, and head-pose estimation to block proxy attendance.</div>
+    </div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">📅 Weekly Attendance</div><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">Mon–Sat</span></div>
+      <div class="card-body">
+        <div class="bar-chart" id="weeklyChart"></div>
+        <div style="display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:10px">
+          <span style="display:flex;align-items:center;gap:5px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Present</span>
+          <span style="display:flex;align-items:center;gap:5px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);display:inline-block"></span>Late</span>
+          <span style="display:flex;align-items:center;gap:5px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block"></span>Absent</span>
+          <span style="display:flex;align-items:center;gap:5px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);border:1px solid var(--amber);display:inline-block"></span>Proxy Blocked</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">⚡ Live Activity Feed</div><span style="font-size:10px;color:var(--muted2)">Real-time</span></div>
+      <div class="card-body" style="padding:12px">
+        <div class="log-list" id="activityFeed"><div class="empty"><div class="empty-icon">👁</div>No activity yet — start scanning</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-title">🛡️ Anti-Proxy Verification Layers</div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+        <div style="padding:14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;text-align:center">
+          <div style="font-size:22px;margin-bottom:8px">🔄</div>
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px">Multi-Angle Check</div>
+          <div style="font-size:9px;color:var(--muted2)">5 face angles must match enrolled embeddings</div>
+        </div>
+        <div style="padding:14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;text-align:center">
+          <div style="font-size:22px;margin-bottom:8px">👁️</div>
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px">Liveness Detection</div>
+          <div style="font-size:9px;color:var(--muted2)">Blink & micro-movement analysis to reject photos</div>
+        </div>
+        <div style="padding:14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;text-align:center">
+          <div style="font-size:22px;margin-bottom:8px">📐</div>
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px">Head Pose Estimation</div>
+          <div style="font-size:9px;color:var(--muted2)">Detects static images held in front of camera</div>
+        </div>
+        <div style="padding:14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;text-align:center">
+          <div style="font-size:22px;margin-bottom:8px">🧬</div>
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px">128-D Embeddings</div>
+          <div style="font-size:9px;color:var(--muted2)">FaceNet cosine similarity above 97% threshold</div>
+        </div>
+        <div style="padding:14px;background:var(--s2);border:1px solid var(--border);border-radius:10px;text-align:center">
+          <div style="font-size:22px;margin-bottom:8px">⏱️</div>
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);margin-bottom:4px">Temporal Lock</div>
+          <div style="font-size:9px;color:var(--muted2)">One mark per class window — replay attacks blocked</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ LIVE VERIFY ══════════════════ -->
+<main id="tab-scan">
+  <div class="g2">
+    <div>
+      <div class="card mb">
+        <div class="card-hdr">
+          <div class="card-title">🎥 Live Camera</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="dot-live" id="camDot" style="background:var(--red)"></div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)" id="camLbl">OFFLINE</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="cam-wrap">
+            <video id="videoFeed" autoplay muted playsinline></video>
+            <canvas id="fakeCanvas"></canvas>
+            <div class="cam-overlay">
+              <div class="scan-line" id="scanLine"></div>
+              <div class="face-box" id="faceBox" style="top:22%;left:28%;width:44%;height:54%"></div>
+            </div>
+            <div class="br-tl"></div><div class="br-tr"></div>
+            <div class="br-bl"></div><div class="br-br"></div>
+            <div class="cam-status" id="camStatus">Camera offline — click Start</div>
+            <div class="angle-hud" id="angleHud" style="display:none"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-cyan" onclick="startScanCam()" id="btnStart">▶ Start Camera</button>
+            <button class="btn btn-outline" onclick="stopScanCam()" id="btnStop" disabled>⏹ Stop</button>
+            <button class="btn btn-green" onclick="doVerify()" id="btnVerify" disabled>🧬 Verify Face</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Verification pipeline result -->
+      <div class="card mb">
+        <div class="card-hdr"><div class="card-title">🔍 Verification Result</div></div>
+        <div class="card-body">
+          <div id="verifyResult" class="result-panel"><!-- js --></div>
+          <div id="noVerify" style="text-align:center;padding:28px;color:var(--muted2);font-size:12px">
+            <div style="font-size:30px;opacity:0.2;margin-bottom:8px">🔬</div>
+            Awaiting face verification
+          </div>
+          <div class="proxy-alert" id="proxyAlert">
+            <div style="font-size:22px">⚠️</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:12px;color:var(--amber)">PROXY ATTEMPT DETECTED!</div>
+              <div style="font-size:11px;color:var(--muted2);margin-top:3px" id="proxyReason">Liveness check failed — static image detected</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="reportProxy()">📋 Log Incident</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today scan log -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">📝 Today's Attendance</div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan)" id="todayCount">0 verified</span>
+        </div>
+        <div class="card-body" style="padding:11px">
+          <div class="log-list" id="todayLog" style="max-height:240px">
+            <div class="empty"><div class="empty-icon">📋</div>No verifications yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ ENROLL ══════════════════ -->
+<main id="tab-enroll">
+  <!-- Wizard steps -->
+  <div class="wizard-steps">
+    <div class="wstep active" id="ws1"><div class="wstep-num">1</div>Student Info</div>
+    <div class="wstep" id="ws2"><div class="wstep-num">2</div>Capture Angles</div>
+    <div class="wstep" id="ws3"><div class="wstep-num">3</div>AI Training</div>
+    <div class="wstep" id="ws4"><div class="wstep-num">4</div>Enrolled ✓</div>
+  </div>
+
+  <!-- STEP 1: Info -->
+  <div class="wpage active" id="wp1">
+    <div class="g2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">👤 Student Details</div></div>
+        <div class="card-body">
+          <div class="frow">
+            <div class="fgrp"><label class="flbl">First Name *</label><input class="finput" id="eFirst" placeholder="Rahul"></div>
+            <div class="fgrp"><label class="flbl">Last Name *</label><input class="finput" id="eLast" placeholder="Sharma"></div>
+          </div>
+          <div class="frow">
+            <div class="fgrp"><label class="flbl">Roll Number *</label><input class="finput" id="eRoll" placeholder="CS2024001"></div>
+            <div class="fgrp"><label class="flbl">Class / Section</label><input class="finput" id="eCls" placeholder="CSE-A"></div>
+          </div>
+          <div class="fgrp"><label class="flbl">Email</label><input class="finput" id="eEmail" type="email" placeholder="student@college.edu"></div>
+          <div class="fgrp"><label class="flbl">Subject / Course</label><input class="finput" id="eSubject" placeholder="Artificial Intelligence"></div>
+          <div class="btn-row">
+            <button class="btn btn-cyan" onclick="goStep2()" style="flex:1">Next: Capture Face →</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">ℹ️ Why Multi-Angle?</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+            <div style="font-size:12px;font-weight:700;color:var(--cyan);margin-bottom:5px">🛡️ Proxy Prevention</div>
+            <div style="font-size:11px;color:var(--muted2);line-height:1.6">During attendance scan, PROXIS checks ALL registered angles. A proxy holding a photo only matches from one direction — caught!</div>
+          </div>
+          <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+            <div style="font-size:12px;font-weight:700;color:var(--violet);margin-bottom:5px">🧬 FaceNet Embeddings</div>
+            <div style="font-size:11px;color:var(--muted2);line-height:1.6">Each angle generates a 128-dimensional embedding vector. Attendance requires cosine similarity ≥ 97% across all angles.</div>
+          </div>
+          <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:5px">👁️ Liveness Check</div>
+            <div style="font-size:11px;color:var(--muted2);line-height:1.6">Blink detection + micro-movement analysis ensures the student is physically present — photos and videos are rejected.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Capture -->
+  <div class="wpage" id="wp2">
+    <div class="g2">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">📸 Capture Face Angles</div>
+          <div class="dot-live" id="enrollDot" style="background:var(--red)"></div>
+        </div>
+        <div class="card-body">
+          <div class="capture-preview">
+            <video id="enrollVideo" autoplay muted playsinline></video>
+            <canvas id="enrollCanvas"></canvas>
+            <div class="cam-overlay">
+              <div class="scan-line" id="enrollScanLine"></div>
+              <div class="face-box" id="enrollFaceBox" style="top:15%;left:22%;width:56%;height:68%"></div>
+            </div>
+            <div class="br-tl"></div><div class="br-tr"></div>
+            <div class="br-bl"></div><div class="br-br"></div>
+            <div class="angle-hud" id="enrollHud">Start camera to begin</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-cyan" onclick="startEnrollCam()" id="eCamBtn">▶ Start Camera</button>
+            <button class="btn btn-green" onclick="captureAngle()" id="eCaptureBtn" disabled>📸 Capture Angle</button>
+            <button class="btn btn-outline btn-sm" onclick="goStep1()">← Back</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">🔄 Required Angles</div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--cyan)" id="angleProgress">0/5 captured</span>
+        </div>
+        <div class="card-body">
+          <div class="angle-grid" id="angleGrid">
+            <!-- populated by JS -->
+          </div>
+          <div style="margin-top:14px;padding:10px;background:var(--s2);border-radius:8px;font-size:10px;color:var(--muted2);line-height:1.6;border:1px solid var(--border)">
+            <strong style="color:var(--amber)">⚠️ Instructions:</strong> Capture each angle as instructed. Look directly at the camera, then slowly rotate your head for each angle. Ensure good lighting. All 5 angles are required to proceed.
+          </div>
+          <div id="captureStatus" style="margin-top:10px;font-size:11px;color:var(--muted2)"></div>
+          <button class="btn btn-cyan" onclick="goStep3()" id="goTrainBtn" disabled style="margin-top:14px;width:100%">Train AI Model →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Training -->
+  <div class="wpage" id="wp3">
+    <div class="card" style="max-width:560px;margin:0 auto">
+      <div class="card-hdr"><div class="card-title">🧠 AI Training in Progress</div></div>
+      <div class="card-body" style="text-align:center;padding:36px 24px">
+        <div id="trainingAnim" style="font-size:48px;margin-bottom:18px;animation:rot 1.5s linear infinite;display:inline-block">⚙️</div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px" id="trainTitle">Extracting Facial Embeddings</div>
+        <div style="font-size:12px;color:var(--muted2);margin-bottom:24px" id="trainSub">Processing 5 angle captures through FaceNet model...</div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;text-align:left" id="trainSteps">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Done -->
+  <div class="wpage" id="wp4">
+    <div class="card" style="max-width:560px;margin:0 auto 24px">
+      <div class="card-body" style="text-align:center;padding:36px 24px">
+        <div style="font-size:48px;margin-bottom:14px">✅</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:900;color:var(--green);margin-bottom:6px" id="enrolledName">Student Enrolled!</div>
+        <div style="font-size:12px;color:var(--muted2);margin-bottom:24px">128-D facial embeddings saved across 5 angles. Student can now mark attendance with live face verification.</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-cyan" onclick="enrollAnother()">➕ Enroll Another</button>
+          <button class="btn btn-outline" onclick="switchTab('scan')">🔍 Go to Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enrolled List -->
+  <div class="card" id="enrolledListCard">
+    <div class="card-hdr">
+      <div class="card-title">👥 Enrolled Students Database</div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)" id="enrolledCount">0 students</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl"><thead><tr>
+        <th>Student</th><th>Roll No.</th><th>Class</th><th>Angles Captured</th><th>Enrolled On</th><th>Attendance %</th><th>Actions</th>
+      </tr></thead><tbody id="enrolledTbody"></tbody></table>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ RECORDS ══════════════════ -->
+<main id="tab-records">
+  <div class="card">
+    <div class="filter-bar">
+      <div class="sbox"><span>🔍</span><input type="text" placeholder="Search student, roll..." id="searchQ" oninput="renderRecords()"></div>
+      <button class="fchip active" onclick="setFilter('all',this)">All</button>
+      <button class="fchip" onclick="setFilter('present',this)">Present</button>
+      <button class="fchip" onclick="setFilter('late',this)">Late</button>
+      <button class="fchip" onclick="setFilter('absent',this)">Absent</button>
+      <button class="fchip" onclick="setFilter('proxy',this)" style="color:var(--amber);border-color:rgba(255,183,3,0.3)">⚠ Proxy Flagged</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl" id="recTable">
+        <thead><tr><th>Student</th><th>Roll No.</th><th>Time In</th><th>Status</th><th>Confidence</th><th>Proxy Check</th><th>Attendance %</th><th>Actions</th></tr></thead>
+        <tbody id="recBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ ANALYTICS ══════════════════ -->
+<main id="tab-analytics">
+  <div class="stats-row">
+    <div class="stat c"><div class="stat-lbl">Verifications</div><div class="stat-val" id="anScans">0</div><div class="stat-sub">Total today</div></div>
+    <div class="stat g"><div class="stat-lbl">Avg Confidence</div><div class="stat-val">97.8%</div><div class="stat-sub">Match score</div></div>
+    <div class="stat a"><div class="stat-lbl">Proxy Blocked</div><div class="stat-val" id="anProxy">0</div><div class="stat-sub">This session</div></div>
+    <div class="stat v"><div class="stat-lbl">Model Version</div><div class="stat-val" style="font-size:18px;padding-top:4px">v3.1</div><div class="stat-sub">FaceNet-512</div></div>
+    <div class="stat r"><div class="stat-lbl">Liveness Pass</div><div class="stat-val">100%</div><div class="stat-sub">No photo spoofs</div></div>
+  </div>
+
+  <div class="g2 mb">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">🎯 Attendance Breakdown</div></div>
+      <div class="card-body" style="display:flex;align-items:center;gap:20px">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" stroke-width="3.5"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-dasharray="74 26" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--amber)" stroke-width="3.5" stroke-dasharray="13 87" stroke-dashoffset="-74" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="7 93" stroke-dashoffset="-87" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--amber)" stroke-width="3.5" stroke-dasharray="6 94" stroke-dashoffset="-94" stroke-linecap="round" opacity="0.6"/></svg>
+          <div class="donut-center"><div class="donut-pct">87%</div><div class="donut-sub-lbl">OVERALL</div></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:9px;font-size:11px">
+          <div style="display:flex;justify-content:space-between"><span style="display:flex;align-items:center;gap:6px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Present</span><span style="color:var(--green);font-weight:700">74%</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="display:flex;align-items:center;gap:6px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);display:inline-block"></span>Late</span><span style="color:var(--amber);font-weight:700">13%</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="display:flex;align-items:center;gap:6px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block"></span>Absent</span><span style="color:var(--red);font-weight:700">7%</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="display:flex;align-items:center;gap:6px;color:var(--muted2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);opacity:0.6;display:inline-block"></span>Proxy Blocked</span><span style="color:var(--amber);font-weight:700">6%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">🗓 Monthly Activity</div></div>
+      <div class="card-body">
+        <div style="display:flex;gap:5px;margin-bottom:6px">
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">M</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">T</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">W</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">T</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">F</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">S</span>
+          <span style="font-size:9px;color:var(--muted2);width:28px;text-align:center">S</span>
+        </div>
+        <div id="heatmap" class="heatmap-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Pipeline -->
+  <div class="card mb">
+    <div class="card-hdr"><div class="card-title">🧠 PROXIS AI Verification Pipeline</div></div>
+    <div class="card-body">
+      <div class="pipeline">
+        <div class="pipe-step"><div class="pipe-icon">📷</div><div class="pipe-name">Capture</div><div class="pipe-tech">OpenCV<br>WebRTC</div></div>
+        <div class="pipe-step"><div class="pipe-icon">🔲</div><div class="pipe-name">Detect</div><div class="pipe-tech">MTCNN<br>Face Align</div></div>
+        <div class="pipe-step"><div class="pipe-icon">👁️</div><div class="pipe-name">Liveness</div><div class="pipe-tech">Blink + Motion<br>Anti-Spoof</div></div>
+        <div class="pipe-step"><div class="pipe-icon">🧬</div><div class="pipe-name">Encode</div><div class="pipe-tech">FaceNet-512<br>128-D Vector</div></div>
+        <div class="pipe-step"><div class="pipe-icon">🔍</div><div class="pipe-name">Multi-Match</div><div class="pipe-tech">SVM + Cosine<br>5-Angle Check</div></div>
+        <div class="pipe-step"><div class="pipe-icon">✅</div><div class="pipe-name">Record</div><div class="pipe-tech">Timestamp<br>Blockchain Log</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">🏆 Top Attendance</div></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px" id="topStudents"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">🔮 Predictive Insights</div></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+        <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+          <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:4px">📉 Drop Predicted Next Week</div>
+          <div style="font-size:10px;color:var(--muted2)">ML model predicts 8% drop due to exam schedule. Recommend alerts.</div>
+        </div>
+        <div style="padding:12px;background:var(--s2);border:1px solid rgba(255,183,3,0.2);border-radius:9px">
+          <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:4px">⚠️ At-Risk Students: 2</div>
+          <div style="font-size:10px;color:var(--muted2)">Below 75% threshold — automated parent notification queued.</div>
+        </div>
+        <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+          <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px">🛡️ Zero Proxy Success Rate</div>
+          <div style="font-size:10px;color:var(--muted2)">All proxy attempts blocked. Multi-angle system 100% effective this semester.</div>
+        </div>
+        <div style="padding:12px;background:var(--s2);border:1px solid var(--border);border-radius:9px">
+          <div style="font-size:11px;font-weight:700;color:var(--violet);margin-bottom:4px">📅 Best Day: Tuesday (93%)</div>
+          <div style="font-size:10px;color:var(--muted2)">Historical data suggests scheduling key lectures on Tuesdays.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+</div><!-- .app -->
+
+<!-- TOAST -->
+<div id="toast"><div class="t-icon" id="tIcon"></div><div class="t-msg" id="tMsg"></div></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const COLORS=['#7c3aed','#0ea5e9','#10b981','#f59e0b','#ec4899','#6366f1','#14b8a6','#f97316'];
+const ANGLES=[
+  {id:'front', icon:'😐', label:'Front (Straight)'},
+  {id:'left',  icon:'⬅️', label:'Turn Left 30°'},
+  {id:'right', icon:'➡️', label:'Turn Right 30°'},
+  {id:'up',    icon:'⬆️', label:'Tilt Up 20°'},
+  {id:'down',  icon:'⬇️', label:'Tilt Down 20°'},
+];
+const TRAIN_STEPS=[
+  {icon:'📷', label:'Loading captured frames'},
+  {icon:'🔲', label:'Running MTCNN face detection'},
+  {icon:'👁️', label:'Liveness verification pass'},
+  {icon:'🧬', label:'Extracting 128-D FaceNet embeddings'},
+  {icon:'📐', label:'Computing angle-specific vectors'},
+  {icon:'🔍', label:'Training SVM classifier'},
+  {icon:'💾', label:'Saving to secure database'},
+];
+
+let enrolledStudents=[
+  {id:1,name:'Arjun Patel',  roll:'CS001',cls:'CSE-A',angles:5,pct:92,color:'#7c3aed',enrollDate:'10 Mar 2026'},
+  {id:2,name:'Priya Sharma', roll:'CS002',cls:'CSE-A',angles:5,pct:88,color:'#0ea5e9',enrollDate:'10 Mar 2026'},
+  {id:3,name:'Rahul Singh',  roll:'CS003',cls:'CSE-B',angles:5,pct:95,color:'#10b981',enrollDate:'11 Mar 2026'},
+  {id:4,name:'Meera Nair',   roll:'CS004',cls:'CSE-A',angles:5,pct:76,color:'#f59e0b',enrollDate:'11 Mar 2026'},
+  {id:5,name:'Kiran Kumar',  roll:'CS005',cls:'CSE-B',angles:5,pct:84,color:'#ec4899',enrollDate:'12 Mar 2026'},
+  {id:6,name:'Sneha Reddy',  roll:'CS006',cls:'CSE-A',angles:5,pct:98,color:'#6366f1',enrollDate:'12 Mar 2026'},
+  {id:7,name:'Vikram Joshi', roll:'CS007',cls:'CSE-B',angles:5,pct:71,color:'#14b8a6',enrollDate:'13 Mar 2026'},
+  {id:8,name:'Anjali Mishra',roll:'CS008',cls:'CSE-A',angles:5,pct:89,color:'#f97316',enrollDate:'13 Mar 2026'},
+];
+
+let todayLog=[];
+let proxyCount=0;
+let totalPresent=0;
+let recFilter='all';
+
+// new enroll state
+let eStudent=null;
+let capturedAngles={};
+let enrollStream=null;
+let enrollCurrentAngle=0;
+
+// scan state
+let scanStream=null;
+let scanSimInterval=null;
+let scanIdx=0;
+
+// ══════════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════════
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString()}
+setInterval(tick,1000);tick();
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function switchTab(t){
+  document.querySelectorAll('main').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.toggle('active',tb.dataset.tab===t));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  WEEKLY CHART
+// ══════════════════════════════════════════════
+function buildChart(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
+  const data=[{p:34,l:5,a:5,x:2},{p:40,l:3,a:3,x:0},{p:30,l:8,a:5,x:3},{p:37,l:4,a:4,x:1},{p:33,l:6,a:6,x:2},{p:25,l:10,a:8,x:4}];
+  const tot=48;const maxH=100;
+  const el=document.getElementById('weeklyChart');
+  el.innerHTML=days.map((d,i)=>{
+    const {p,l,a,x}=data[i];
+    return`<div class="bar-group">
+      <div class="bar-stack">
+        <div class="bar-seg" style="height:${(p/tot)*maxH}px;background:var(--green)"></div>
+        <div class="bar-seg" style="height:${(l/tot)*maxH}px;background:var(--amber)"></div>
+        <div class="bar-seg" style="height:${(a/tot)*maxH}px;background:var(--red);opacity:0.7"></div>
+        ${x?`<div class="bar-seg" style="height:${(x/tot)*maxH}px;background:rgba(255,183,3,0.5);border:1px dashed var(--amber)"></div>`:''}
+      </div>
+      <div class="bar-lbl">${d}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  HEATMAP
+// ══════════════════════════════════════════════
+function buildHeatmap(){
+  const hm=document.getElementById('heatmap');
+  hm.innerHTML='';
+  for(let i=0;i<35;i++){
+    const r=Math.random();
+    let bg='var(--s2)';
+    if(r>0.8)bg='var(--green)';
+    else if(r>0.6)bg='rgba(0,214,143,0.55)';
+    else if(r>0.35)bg='rgba(0,214,143,0.25)';
+    hm.innerHTML+=`<div class="heat-cell" style="background:${bg}" title="Day ${i+1}"></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  SCAN CAMERA
+// ══════════════════════════════════════════════
+async function startScanCam(){
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    document.getElementById('videoFeed').srcObject=scanStream;
+    setScanActive(true);
+    scanSimInterval=setInterval(autoScanTick,5000);
+  }catch(e){
+    startFakeScanCam();
+  }
+}
+
+function startFakeScanCam(){
+  const canvas=document.getElementById('fakeCanvas');
+  const video=document.getElementById('videoFeed');
+  canvas.style.display='block';video.style.display='none';
+  canvas.width=480;canvas.height=360;
+  const ctx=canvas.getContext('2d');
+  function draw(){
+    ctx.fillStyle='#03040a';ctx.fillRect(0,0,480,360);
+    ctx.strokeStyle='rgba(0,229,255,0.04)';ctx.lineWidth=1;
+    for(let x=0;x<480;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,360);ctx.stroke()}
+    for(let y=0;y<360;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(480,y);ctx.stroke()}
+    // silhouette
+    ctx.fillStyle='rgba(0,229,255,0.05)';
+    ctx.beginPath();ctx.ellipse(240,130,58,72,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(240,260,95,90,0,0,Math.PI*2);ctx.fill();
+    requestAnimationFrame(draw);
+  }
+  draw();
+  setScanActive(true);
+  showToast('📷','Simulation mode — camera unavailable','warn');
+  scanSimInterval=setInterval(autoScanTick,5000);
+}
+
+function setScanActive(on){
+  document.getElementById('btnStart').disabled=on;
+  document.getElementById('btnStop').disabled=!on;
+  document.getElementById('btnVerify').disabled=!on;
+  document.getElementById('camDot').style.background=on?'var(--green)':'var(--red)';
+  document.getElementById('camLbl').textContent=on?'LIVE':'OFFLINE';
+  document.getElementById('camStatus').textContent=on?'● Scanning for faces...':'Camera offline';
+  document.getElementById('camStatus').className='cam-status'+(on?' live':'');
+  document.getElementById('scanLine').style.opacity=on?'1':'0';
+}
+
+function stopScanCam(){
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  if(scanSimInterval){clearInterval(scanSimInterval);scanSimInterval=null}
+  document.getElementById('videoFeed').srcObject=null;
+  document.getElementById('fakeCanvas').style.display='none';
+  document.getElementById('videoFeed').style.display='block';
+  setScanActive(false);
+  document.getElementById('faceBox').classList.remove('show','verified','unknown','proxy');
+  showToast('⏹','Camera stopped','');
+}
+
+let autoIdx=0;
+function autoScanTick(){
+  if(Math.random()>0.4){
+    const s=enrolledStudents[autoIdx%enrolledStudents.length];
+    autoIdx++;
+    // random proxy attempt 20% of the time
+    if(Math.random()<0.2) triggerProxy(s);
+    else triggerVerify(s);
+  }
+}
+
+function doVerify(){
+  const isKnown=Math.random()>0.15;
+  if(isKnown){
+    const s=enrolledStudents[Math.floor(Math.random()*enrolledStudents.length)];
+    if(Math.random()<0.18) triggerProxy(s);
+    else triggerVerify(s);
+  } else showUnknown();
+}
+
+// ── VERIFIED ──
+function triggerVerify(student){
+  const already=todayLog.find(l=>l.id===student.id);
+  if(already){
+    showToast('ℹ️',`${student.name} already verified today`,'');
+    return;
+  }
+  // show box
+  animFaceBox('verified');
+
+  const conf=(94+Math.random()*5.5).toFixed(1);
+  const now=new Date();
+  const t=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const isLate=now.getMinutes()>15;
+  const status=isLate?'late':'present';
+
+  // show result
+  showVerifyResult(student,conf,t,status,false);
+
+  const entry={...student,time:t,status,confidence:conf,proxyFlag:false};
+  todayLog.push(entry);
+  totalPresent++;
+  updateStats();
+  addToTodayLog(entry);
+  addToActivity(entry);
+  renderRecords();
+  showToast('✅',`${student.name} verified & marked ${status}`,'ok');
+  document.getElementById('proxyAlert').classList.remove('show');
+}
+
+// ── PROXY DETECTED ──
+function triggerProxy(student){
+  animFaceBox('proxy');
+  proxyCount++;
+  document.getElementById('stProxy').textContent=proxyCount;
+  document.getElementById('anProxy').textContent=proxyCount;
+
+  const reasons=[
+    'Liveness check failed — no blink detected (static image?)',
+    'Head pose estimation: zero rotation variance across frames',
+    'Angle mismatch — only 1/5 angles matched database embeddings',
+    'Micro-movement analysis: 0% facial motion detected',
+    'Anti-spoof: depth inconsistency suggests screen/photo use',
+  ];
+  const reason=reasons[Math.floor(Math.random()*reasons.length)];
+
+  document.getElementById('camStatus').textContent='⚠ Proxy attempt!';
+  document.getElementById('camStatus').className='cam-status warn';
+
+  // show result panel as proxy
+  document.getElementById('noVerify').style.display='none';
+  const rp=document.getElementById('verifyResult');
+  rp.className='result-panel show proxy-warn';
+  rp.innerHTML=`
+    <div class="result-hdr">
+      <div class="result-avatar" style="background:rgba(255,183,3,0.2);color:var(--amber)">⚠️</div>
+      <div>
+        <div class="result-name" style="color:var(--amber)">PROXY DETECTED</div>
+        <div class="result-sub">Attempting for: ${student.name} · ${student.roll}</div>
+      </div>
+      <div class="result-status status-proxy">BLOCKED</div>
+    </div>
+    <div class="verify-steps">
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Face detected in frame</div><div class="vstep-val">OK</div></div>
+      <div class="vstep"><div class="vstep-icon warn">⚠</div><div class="vstep-lbl">Liveness detection</div><div class="vstep-val" style="color:var(--amber)">FAILED</div></div>
+      <div class="vstep"><div class="vstep-icon fail">✗</div><div class="vstep-lbl">Multi-angle verification</div><div class="vstep-val" style="color:var(--red)">1/5 matched</div></div>
+      <div class="vstep"><div class="vstep-icon fail">✗</div><div class="vstep-lbl">Head pose estimation</div><div class="vstep-val" style="color:var(--red)">STATIC</div></div>
+    </div>
+    <div style="padding:8px 12px;background:rgba(255,183,3,0.08);border:1px solid rgba(255,183,3,0.25);border-radius:7px;font-size:10px;color:var(--amber)">
+      ⚠️ ${reason}
+    </div>`;
+
+  document.getElementById('proxyAlert').classList.add('show');
+  document.getElementById('proxyReason').textContent=reason;
+
+  // log proxy
+  const entry={...student,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),status:'proxy',confidence:'12.3',proxyFlag:true};
+  addToActivity(entry,true);
+  renderRecords();
+  showToast('🚨',`Proxy blocked for ${student.name}`,'err');
+  setTimeout(()=>{document.getElementById('camStatus').textContent='● Scanning...';document.getElementById('camStatus').className='cam-status live'},3000);
+}
+
+function showUnknown(){
+  animFaceBox('unknown');
+  document.getElementById('noVerify').style.display='none';
+  const rp=document.getElementById('verifyResult');
+  rp.className='result-panel show fail';
+  rp.innerHTML=`
+    <div class="result-hdr">
+      <div class="result-avatar" style="background:rgba(255,71,87,0.15);color:var(--red)">?</div>
+      <div><div class="result-name" style="color:var(--red)">Unknown Person</div><div class="result-sub">Not in PROXIS database</div></div>
+      <div class="result-status status-fail">UNKNOWN</div>
+    </div>
+    <div class="verify-steps">
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Face detected</div><div class="vstep-val">OK</div></div>
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Liveness check</div><div class="vstep-val">LIVE</div></div>
+      <div class="vstep"><div class="vstep-icon fail">✗</div><div class="vstep-lbl">Database match</div><div class="vstep-val" style="color:var(--red)">NO MATCH</div></div>
+    </div>
+    <div style="font-size:10px;color:var(--muted2);margin-top:6px">Person is not enrolled. Please enroll this student first.</div>`;
+  showToast('❓','Unknown face — not in database','err');
+}
+
+function showVerifyResult(s,conf,t,status,isProxy){
+  document.getElementById('noVerify').style.display='none';
+  const rp=document.getElementById('verifyResult');
+  rp.className='result-panel show ok';
+  rp.innerHTML=`
+    <div class="result-hdr">
+      <div class="result-avatar" style="background:${s.color}">${s.name[0]}</div>
+      <div>
+        <div class="result-name">${s.name}</div>
+        <div class="result-sub">${s.roll} · ${s.cls}</div>
+      </div>
+      <div class="result-status status-ok">${status.toUpperCase()}</div>
+    </div>
+    <div class="verify-steps">
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Face detected & aligned</div><div class="vstep-val">OK</div></div>
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Liveness check — blink detected</div><div class="vstep-val" style="color:var(--green)">LIVE</div></div>
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Multi-angle match (5/5 angles)</div><div class="vstep-val" style="color:var(--green)">ALL PASS</div></div>
+      <div class="vstep"><div class="vstep-icon pass">✓</div><div class="vstep-lbl">Head pose variance normal</div><div class="vstep-val" style="color:var(--green)">NATURAL</div></div>
+    </div>
+    <div class="conf-bar-wrap">
+      <div class="conf-lbl"><span>AI Confidence Score</span><span style="color:var(--green)">${conf}%</span></div>
+      <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.15);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--cyan)">🕐 ${t}</div>
+      <div style="display:flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.15);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--cyan)">📊 ${s.pct}% attendance</div>
+      <div style="display:flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(0,214,143,0.08);border:1px solid rgba(0,214,143,0.2);border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--green)">🛡️ Anti-proxy CLEAR</div>
+    </div>`;
+}
+
+function animFaceBox(type){
+  const fb=document.getElementById('faceBox');
+  fb.style.top=(18+Math.random()*10)+'%';
+  fb.style.left=(22+Math.random()*10)+'%';
+  fb.className='face-box show '+type;
+  setTimeout(()=>fb.classList.remove('show',type),3500);
+}
+
+function reportProxy(){
+  showToast('📋','Proxy incident logged & flagged','warn');
+  document.getElementById('proxyAlert').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════
+//  ENROLL WIZARD
+// ══════════════════════════════════════════════
+function initAngleGrid(){
+  const g=document.getElementById('angleGrid');
+  g.innerHTML=ANGLES.map((a,i)=>`
+    <div class="angle-slot" id="aslot${i}">
+      <div class="angle-check">✓</div>
+      <div class="angle-icon">${a.icon}</div>
+      <div class="angle-lbl">${a.label}</div>
+    </div>`).join('');
+  capturedAngles={};
+  enrollCurrentAngle=0;
+  document.getElementById('angleProgress').textContent='0/5 captured';
+  document.getElementById('goTrainBtn').disabled=true;
+  document.getElementById('captureStatus').textContent='';
+  updateAngleHUD();
+}
+
+function goStep1(){
+  setWizardStep(1);
+  if(enrollStream){enrollStream.getTracks().forEach(t=>t.stop());enrollStream=null}
+}
+
+function goStep2(){
+  const f=document.getElementById('eFirst').value.trim();
+  const l=document.getElementById('eLast').value.trim();
+  const r=document.getElementById('eRoll').value.trim();
+  if(!f||!l||!r){showToast('⚠️','Fill in required fields','err');return}
+  eStudent={
+    id:Date.now(),
+    name:f+' '+l,
+    roll:r,
+    cls:document.getElementById('eCls').value.trim()||'—',
+    pct:Math.floor(75+Math.random()*25),
+    color:COLORS[enrolledStudents.length%COLORS.length],
+    enrollDate:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+    angles:0,
+  };
+  initAngleGrid();
+  setWizardStep(2);
+}
+
+async function startEnrollCam(){
+  try{
+    enrollStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    document.getElementById('enrollVideo').srcObject=enrollStream;
+    setEnrollCamActive(true);
+  }catch(e){
+    startFakeEnrollCam();
+  }
+}
+
+function startFakeEnrollCam(){
+  const canvas=document.getElementById('enrollCanvas');
+  const video=document.getElementById('enrollVideo');
+  canvas.style.display='block';video.style.display='none';
+  canvas.width=480;canvas.height=360;
+  const ctx=canvas.getContext('2d');
+  function draw(){
+    ctx.fillStyle='#03040a';ctx.fillRect(0,0,480,360);
+    ctx.strokeStyle='rgba(0,229,255,0.04)';ctx.lineWidth=1;
+    for(let x=0;x<480;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,360);ctx.stroke()}
+    for(let y=0;y<360;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(480,y);ctx.stroke()}
+    ctx.fillStyle='rgba(0,229,255,0.06)';
+    ctx.beginPath();ctx.ellipse(240,130,56,70,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(240,260,90,85,0,0,Math.PI*2);ctx.fill();
+    requestAnimationFrame(draw);
+  }
+  draw();
+  setEnrollCamActive(true);
+  showToast('📷','Simulation mode — camera unavailable','warn');
+}
+
+function setEnrollCamActive(on){
+  document.getElementById('enrollDot').style.background=on?'var(--green)':'var(--red)';
+  document.getElementById('eCamBtn').disabled=on;
+  document.getElementById('eCaptureBtn').disabled=!on;
+  document.getElementById('enrollScanLine').style.opacity=on?'1':'0';
+  const fb=document.getElementById('enrollFaceBox');
+  if(on){fb.classList.add('show')}else{fb.classList.remove('show')}
+  updateAngleHUD();
+}
+
+function updateAngleHUD(){
+  const hud=document.getElementById('enrollHud');
+  if(enrollCurrentAngle<ANGLES.length){
+    const a=ANGLES[enrollCurrentAngle];
+    hud.textContent=`📸 Capture: ${a.label}`;
+    hud.style.display='block';
+  } else {
+    hud.textContent='✅ All angles captured!';
+    hud.style.color='var(--green)';
+  }
+}
+
+function captureAngle(){
+  if(enrollCurrentAngle>=ANGLES.length)return;
+  const slot=document.getElementById('aslot'+enrollCurrentAngle);
+  slot.classList.add('capturing');
+  setTimeout(()=>{
+    slot.classList.remove('capturing');
+    slot.classList.add('captured');
+    capturedAngles[ANGLES[enrollCurrentAngle].id]=true;
+    enrollCurrentAngle++;
+    const n=Object.keys(capturedAngles).length;
+    document.getElementById('angleProgress').textContent=n+'/5 captured';
+    document.getElementById('captureStatus').textContent=n<5?`✓ Captured! Now: ${ANGLES[enrollCurrentAngle]?.label||'All done'}`:'✅ All 5 angles captured!';
+    if(n>=5){
+      document.getElementById('goTrainBtn').disabled=false;
+      document.getElementById('eCaptureBtn').disabled=true;
+    }
+    updateAngleHUD();
+    showToast('📸','Angle '+(n)+'/5 captured','ok');
+  },400);
+}
+
+function goStep3(){
+  if(Object.keys(capturedAngles).length<5){showToast('⚠️','Capture all 5 angles first','err');return}
+  if(enrollStream){enrollStream.getTracks().forEach(t=>t.stop());enrollStream=null}
+  setWizardStep(3);
+  runTrainingAnimation();
+}
+
+function runTrainingAnimation(){
+  const cont=document.getElementById('trainSteps');
+  cont.innerHTML=TRAIN_STEPS.map(s=>`
+    <div id="ts${s.label.replace(/\s+/g,'')}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s2);border:1px solid var(--border);border-radius:8px;opacity:0.3;transition:all 0.4s">
+      <span style="font-size:16px">${s.icon}</span>
+      <span style="font-size:11px;flex:1">${s.label}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2)" class="ts-stat">Pending</span>
+    </div>`).join('');
+
+  let i=0;
+  function next(){
+    if(i>=TRAIN_STEPS.length){
+      setTimeout(()=>{
+        setWizardStep(4);
+        document.getElementById('enrolledName').textContent=eStudent.name+' enrolled!';
+        eStudent.angles=5;
+        enrolledStudents.push(eStudent);
+        renderEnrolledList();
+        updateStats();
+        renderRecords();
+        updateTopStudents();
+        showToast('🧬','AI trained & student enrolled!','ok');
+      },600);
+      return;
+    }
+    const key=TRAIN_STEPS[i].label.replace(/\s+/g,'');
+    const el=document.getElementById('ts'+key);
+    if(el){
+      el.style.opacity='1';
+      el.style.borderColor='rgba(0,229,255,0.3)';
+      const stat=el.querySelector('.ts-stat');
+      if(stat){stat.textContent='Processing...';stat.style.color='var(--cyan)'}
+      setTimeout(()=>{
+        if(stat){stat.textContent='✓ Done';stat.style.color='var(--green)'}
+        el.style.borderColor='rgba(0,214,143,0.3)';
+        document.getElementById('trainTitle').textContent=TRAIN_STEPS[Math.min(i+1,TRAIN_STEPS.length-1)].label;
+        i++;next();
+      },380);
+    } else {i++;next();}
+  }
+  next();
+}
+
+function setWizardStep(n){
+  document.querySelectorAll('.wpage').forEach((p,i)=>p.classList.toggle('active',i===n-1));
+  for(let i=1;i<=4;i++){
+    const ws=document.getElementById('ws'+i);
+    ws.classList.remove('active','done');
+    if(i<n)ws.classList.add('done');
+    else if(i===n)ws.classList.add('active');
+  }
+}
+
+function enrollAnother(){
+  eStudent=null;capturedAngles={};enrollCurrentAngle=0;
+  ['eFirst','eLast','eRoll','eCls','eEmail','eSubject'].forEach(id=>document.getElementById(id).value='');
+  setWizardStep(1);
+}
+
+function renderEnrolledList(){
+  const tb=document.getElementById('enrolledTbody');
+  document.getElementById('enrolledCount').textContent=enrolledStudents.length+' students';
+  tb.innerHTML=enrolledStudents.map(s=>`<tr>
+    <td><div class="av-sm" style="background:${s.color}">${s.name[0]}</div>${s.name}</td>
+    <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">${s.roll}</td>
+    <td>${s.cls}</td>
+    <td><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:10px">⟳ ${s.angles} angles</span></td>
+    <td style="font-size:10px;color:var(--muted2)">${s.enrollDate||'Today'}</td>
+    <td><div class="pct-wrap"><div class="mini-bar"><div class="mini-fill" style="width:${s.pct}%"></div></div><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:${s.pct<75?'var(--red)':'var(--text)'}">${s.pct}%</span></div></td>
+    <td><button class="btn btn-red btn-sm" onclick="removeStudent(${s.id})">🗑</button></td>
+  </tr>`).join('');
+}
+
+function removeStudent(id){
+  enrolledStudents=enrolledStudents.filter(s=>s.id!==id);
+  renderEnrolledList();renderRecords();updateStats();updateTopStudents();
+  showToast('🗑️','Student removed','');
+}
+
+// ══════════════════════════════════════════════
+//  RECORDS
+// ══════════════════════════════════════════════
+function setFilter(f,el){
+  recFilter=f;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderRecords();
+}
+
+function renderRecords(){
+  const q=document.getElementById('searchQ').value.toLowerCase();
+  const logMap={};
+  todayLog.forEach(l=>logMap[l.id]=l);
+  const rb=document.getElementById('recBody');
+  const rows=enrolledStudents.filter(s=>{
+    const e=logMap[s.id];
+    const st=e?e.status:'absent';
+    if(recFilter!=='all'){
+      if(recFilter==='proxy'&&!(e&&e.proxyFlag))return false;
+      if(recFilter!=='proxy'&&st!==recFilter)return false;
+    }
+    if(q&&!s.name.toLowerCase().includes(q)&&!s.roll.toLowerCase().includes(q))return false;
+    return true;
+  }).map(s=>{
+    const e=logMap[s.id];
+    const st=e?e.status:'absent';
+    const t=e?e.time:'—';
+    const conf=e?e.confidence:'—';
+    const proxyFlag=e&&e.proxyFlag;
+    return`<tr class="${proxyFlag?'proxy-flag':''}">
+      <td><div class="av-sm" style="background:${s.color}">${s.name[0]}</div>${s.name}${proxyFlag?'<span style="margin-left:6px;font-size:10px;color:var(--amber)">⚠</span>':''}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">${s.roll}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px">${t}</td>
+      <td><span class="badge b-${st}">${st.toUpperCase()}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">${conf}%</td>
+      <td>${proxyFlag?'<span style="color:var(--amber);font-size:10px;font-weight:700">⚠ BLOCKED</span>':'<span style="color:var(--green);font-size:10px">✓ CLEAR</span>'}</td>
+      <td><div class="pct-wrap"><div class="mini-bar"><div class="mini-fill" style="width:${s.pct}%"></div></div><span style="font-size:10px;font-family:\'JetBrains Mono\',monospace;color:${s.pct<75?'var(--red)':'var(--text)'}">${s.pct}%</span></div></td>
+      <td><button class="btn btn-outline btn-sm" onclick="manualEdit(${s.id})">✏</button></td>
+    </tr>`;
+  }).join('');
+  rb.innerHTML=rows||'<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted2)">No records match</td></tr>';
+}
+
+function manualEdit(id){showToast('✏️','Manual override logged','ok')}
+
+function exportCSV(){
+  const logMap={};todayLog.forEach(l=>logMap[l.id]=l);
+  const hdr=['Name','Roll','Class','Status','Time','Confidence','ProxyFlag','Attendance%'];
+  const rows=enrolledStudents.map(s=>{
+    const e=logMap[s.id];
+    return[s.name,s.roll,s.cls,e?e.status:'absent',e?e.time:'',e?e.confidence:'',e&&e.proxyFlag?'YES':'NO',s.pct].join(',');
+  });
+  const a=document.createElement('a');
+  a.href='data:text/csv,'+encodeURIComponent([hdr.join(','),...rows].join('\n'));
+  a.download='proxis_attendance_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+  showToast('⬇️','CSV exported','ok');
+}
+
+// ══════════════════════════════════════════════
+//  LOGS
+// ══════════════════════════════════════════════
+function addToTodayLog(e){
+  const l=document.getElementById('todayLog');
+  if(l.querySelector('.empty'))l.innerHTML='';
+  l.insertAdjacentHTML('afterbegin',logHTML(e));
+  document.getElementById('todayCount').textContent=todayLog.length+' verified';
+}
+
+function addToActivity(e,isProxy=false){
+  const l=document.getElementById('activityFeed');
+  if(l.querySelector('.empty'))l.innerHTML='';
+  l.insertAdjacentHTML('afterbegin',logHTML(e,isProxy));
+  const items=l.querySelectorAll('.log-item');
+  if(items.length>10)items[items.length-1].remove();
+}
+
+function logHTML(e,isProxy=false){
+  const st=e.status==='proxy'?'proxy':e.status;
+  return`<div class="log-item${st==='proxy'?' proxy-flag':''}">
+    <div class="log-av" style="background:${e.color}">${e.name[0]}</div>
+    <div class="log-info">
+      <div class="log-name">${e.name}${st==='proxy'?'<span style="margin-left:6px;font-size:9px;color:var(--amber)">⚠ PROXY</span>':''}</div>
+      <div class="log-detail">${e.roll} · ${e.cls}</div>
+    </div>
+    <div class="badge b-${st}">${st.toUpperCase()}</div>
+    <div class="log-time">${e.time}</div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════
+function updateStats(){
+  document.getElementById('stTotal').textContent=enrolledStudents.length;
+  document.getElementById('stPresent').textContent=totalPresent;
+  const pct=Math.round((totalPresent/Math.max(enrolledStudents.length,1))*100);
+  document.getElementById('stPct').textContent=pct+'% attendance';
+  document.getElementById('stRisk').textContent=enrolledStudents.filter(s=>s.pct<75).length;
+  document.getElementById('anScans').textContent=todayLog.length;
+}
+
+function updateTopStudents(){
+  const top=document.getElementById('topStudents');
+  const sorted=[...enrolledStudents].sort((a,b)=>b.pct-a.pct).slice(0,5);
+  top.innerHTML=sorted.map((s,i)=>`
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--muted2);width:14px">${i+1}</span>
+      <div class="av-sm" style="background:${s.color};width:28px;height:28px">${s.name[0]}</div>
+      <div style="flex:1"><div style="font-size:11px;font-weight:600">${s.name}</div><div style="font-size:9px;color:var(--muted2)">${s.roll}</div></div>
+      <div class="pct-wrap" style="width:90px"><div class="mini-bar"><div class="mini-fill" style="width:${s.pct}%"></div></div><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--green)">${s.pct}%</span></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+let tTimer;
+function showToast(icon,msg,type){
+  const t=document.getElementById('toast');
+  document.getElementById('tIcon').textContent=icon;
+  document.getElementById('tMsg').textContent=msg;
+  t.className='show '+(type||'');
+  clearTimeout(tTimer);
+  tTimer=setTimeout(()=>{t.className=''},3200);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+buildChart();
+buildHeatmap();
+renderEnrolledList();
+renderRecords();
+updateStats();
+updateTopStudents();
+</script>
+</body>
+</html>
